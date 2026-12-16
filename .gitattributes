@@ -1,0 +1,6 @@
+* text=auto eol=lf
+# O PowerShell 5.1 precisa de CRLF (e o arquivo, de BOM) para ler os acentos.
+*.ps1 text eol=crlf
+*.png binary
+*.woff2 binary
+*.ico binary

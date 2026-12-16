@@ -1,0 +1,26 @@
+{
+  "name": "ponto-mvp-backend",
+  "version": "0.1.0",
+  "private": true,
+  "description": "MVP de registro de ponto (API) - uso interno",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "seed": "node src/db/seed.js",
+    "reset": "node src/db/seed.js --reset",
+    "backup": "node src/lib/backup.js",
+    "gestor": "node src/db/manager.js",
+    "servico": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/servico.ps1",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20.12"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "better-sqlite3": "^12.11.1",
+    "express": "^4.21.0",
+    "jsonwebtoken": "^9.0.2",
+    "pdfkit": "^0.21.0"
+  }
+}

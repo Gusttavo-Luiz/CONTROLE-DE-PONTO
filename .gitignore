@@ -1,0 +1,21 @@
+# Dependências (recriadas com npm install)
+node_modules/
+
+# Dados, segredos e cópias: nunca vão para o repositório
+data/
+backups/
+*.db
+*.db-*
+jwt-secret
+.env
+.env.*
+!.env.example
+
+# Espelhos exportados e logs
+espelho-ponto_*
+*.log
+
+# Sistema e editor
+Thumbs.db
+desktop.ini
+.DS_Store
