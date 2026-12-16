@@ -450,13 +450,37 @@ function todayBoard({ date, time, counts, people }) {
         TYPES.map(([type, label]) => h('td', { 'data-label': label, class: p.times[type] ? 'time' : 'time blank' }, p.times[type] || '—'))))));
 }
 
+// Alerta de falha no backup. Só é refeito quando muda, para o leitor de tela não repetir a cada minuto.
+function backupAlert() {
+  const box = h('div', { role: 'alert' });
+  let shown = 'null';
+  const show = (b) => {
+    if (JSON.stringify(b) === shown) return;
+    shown = JSON.stringify(b);
+    box.replaceChildren(...(b ? [h('div', { class: 'notice bad' },
+      h('div', {},
+        h('p', {}, h('strong', {}, 'O backup automático falhou')),
+        h('p', {}, b.message),
+        h('p', { class: 'small' }, b.last_at ? `Última cópia: ${dateTime(b.last_at)}.` : 'Ainda não existe nenhuma cópia.', ' O sistema tenta de novo a cada hora.')),
+      h('button', { class: 'btn', onclick: (ev) => busy(ev.currentTarget, retry) }, 'Tentar agora'))] : []));
+  };
+  const retry = async () => {
+    const { backup } = await post('/manager/backup');
+    show(backup);
+    toast(backup ? 'O backup falhou de novo.' : 'Backup feito.', Boolean(backup));
+  };
+  return { box, show };
+}
+
 async function todayView() {
   const out = h('div');
+  const backup = backupAlert();
   const stale = h('p', { class: 'form-error collapse', role: 'alert' });
   const load = async () => {
     const [data] = await Promise.all([get('/manager/today'), refreshBadge()]);
     // A lista é refeita: devolve o foco de quem navega pelo teclado.
     const href = out.contains(document.activeElement) && document.activeElement.getAttribute('href');
+    backup.show(data.backup);
     out.replaceChildren(todayBoard(data));
     if (href) out.querySelector(`a[href="${href}"]`)?.focus({ preventScroll: true });
     stale.textContent = '';
@@ -475,7 +499,7 @@ async function todayView() {
   return h('section', {},
     h('div', { class: 'title-row' }, h('h1', {}, 'Hoje'),
       h('button', { class: 'btn', onclick: (ev) => busy(ev.currentTarget, load, failed) }, 'Atualizar')),
-    stale, out);
+    backup.box, stale, out);
 }
 
 // ---------- Gestor: solicitações ----------

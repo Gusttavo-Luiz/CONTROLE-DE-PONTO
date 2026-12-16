@@ -56,34 +56,56 @@ function manualBackup(db, { dir = cfg.backupDir, dbPath = cfg.dbPath, now = new 
   return createBackup(db, { dir, file: `${prefixOf(dbPath)}-${workDateOf(now)}-${time}.db`, dbPath });
 }
 
-// Confere ao iniciar e a cada hora: cobre a virada do dia e tenta de novo se algo falhou.
-function scheduleBackups(db) {
-  const user = { id: null, name: 'Sistema' };
-  let running = false;
-  let failedOn = null;
-  const check = async () => {
-    if (running) return;
-    running = true;
+const SYSTEM = { id: null, name: 'Sistema' };
+let running = null;  // verificação em andamento (compartilhada, para não rodar duas ao mesmo tempo)
+let failure = null;  // { since, message } enquanto a última tentativa tiver falhado
+let auditedOn = null;
+
+// Explica a falha para o gestor. O erro técnico completo fica na auditoria.
+function explain(e) {
+  if (['ENOENT', 'ENOTDIR', 'EEXIST', 'EIO', 'ENODEV', 'ENXIO', 'UNKNOWN', 'ENETUNREACH', 'EHOSTUNREACH'].includes(e.code)) return 'A pasta de backup não está acessível. Confira se o disco ou a rede está conectado.';
+  if (['EACCES', 'EPERM', 'EROFS'].includes(e.code)) return 'O sistema não tem permissão para gravar na pasta de backup.';
+  if (['ENOSPC', 'SQLITE_FULL'].includes(e.code)) return 'Não há espaço livre no disco.';
+  return 'Veja o motivo na Auditoria, em "Falha no backup".';
+}
+
+// Garante a cópia de hoje. Não lança erro: o resultado fica em backupStatus().
+function checkBackup(db, user = SYSTEM) {
+  running ??= (async () => {
     try {
       const file = await dailyBackup(db);
+      failure = null;
       if (file) {
         console.log(`Backup criado: ${file}`);
         audit(db, { user, action: 'BACKUP_CRIADO', details: { file } });
       }
     } catch (e) {
       console.error(`FALHA NO BACKUP (nova tentativa em 1 hora): ${e.message}`);
+      failure = { since: failure?.since || new Date().toISOString(), message: explain(e) };
       const today = workDateOf(new Date());
-      if (failedOn !== today) { // uma linha por dia na auditoria, não uma por hora
-        failedOn = today;
+      if (auditedOn !== today) { // uma linha por dia na auditoria, não uma por tentativa
+        auditedOn = today;
         audit(db, { user, action: 'BACKUP_FALHOU', details: { error: e.message } });
       }
-    } finally { running = false; }
-  };
-  setInterval(check, HOUR).unref();
-  return check();
+    } finally { running = null; }
+  })();
+  return running;
 }
 
-module.exports = { dailyBackup, manualBackup, scheduleBackups };
+// Para o alerta do gestor: null se está tudo certo. Não acessa a pasta de destino, que pode ser uma rede lenta.
+function backupStatus(db) {
+  if (!failure) return null;
+  const last = db.prepare("SELECT at FROM audit_log WHERE action = 'BACKUP_CRIADO' ORDER BY id DESC LIMIT 1").get();
+  return { ...failure, last_at: last ? last.at : null };
+}
+
+// Confere ao iniciar e a cada hora: cobre a virada do dia e tenta de novo se algo falhou.
+function scheduleBackups(db) {
+  setInterval(() => checkBackup(db), HOUR).unref();
+  return checkBackup(db);
+}
+
+module.exports = { dailyBackup, manualBackup, checkBackup, backupStatus, scheduleBackups };
 
 // Execução direta: npm run backup
 if (require.main === module) {

@@ -11,7 +11,10 @@ const assert = require('node:assert/strict');
 const Database = require('better-sqlite3');
 const db = require('../src/db/database');
 require('../src/db/seed').seed(db);
-const { dailyBackup, manualBackup } = require('../src/lib/backup');
+const { once } = require('node:events');
+const cfg = require('../src/config');
+const { createApp } = require('../src/app');
+const { dailyBackup, manualBackup, checkBackup } = require('../src/lib/backup');
 
 test.after(() => { db.close(); fs.rmSync(root, { recursive: true, force: true }); });
 
@@ -46,6 +49,50 @@ test('destino indisponível: dá erro e não deixa arquivo pela metade', async (
   fs.writeFileSync(blocked, 'não é pasta');
   await assert.rejects(dailyBackup(db, { dir: path.join(blocked, 'x'), now: day(6) }));
   assert.deepEqual(fs.readdirSync(root).filter((f) => f.includes('.tmp')), []);
+});
+
+test('alerta do gestor: aparece na falha, mostra a última cópia e some quando o backup volta', async () => {
+  const server = createApp().listen(0);
+  await once(server, 'listening');
+  const originalDir = cfg.backupDir;
+  try {
+    const base = `http://127.0.0.1:${server.address().port}/api`;
+    const call = async (method, p, token, body) => {
+      const r = await fetch(base + p, {
+        method, headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) }, body: body && JSON.stringify(body),
+      });
+      return { status: r.status, data: await r.json() };
+    };
+    const login = async (email, password) => (await call('POST', '/auth/login', null, { email, password })).data.token;
+    const gestor = await login('gestor@empresa.test', 'gestor123');
+    const alert = async () => (await call('GET', '/manager/today', gestor)).data.backup;
+    const logged = (action) => db.prepare('SELECT * FROM audit_log WHERE action = ? ORDER BY id').all(action);
+    assert.equal(await alert(), null);
+
+    cfg.backupDir = path.join(root, 'arquivo', 'x'); // "arquivo" não é uma pasta
+    await Promise.all([checkBackup(db), checkBackup(db)]);
+    const first = await alert();
+    assert.match(first.message, /não está acessível/);
+    assert.equal(first.last_at, null);
+    const again = await call('POST', '/manager/backup', gestor);
+    assert.deepEqual([again.status, again.data.backup.since], [200, first.since]); // continua a mesma falha
+    assert.equal(logged('BACKUP_FALHOU').length, 1);
+
+    cfg.backupDir = path.join(root, 'voltou');
+    assert.equal((await call('POST', '/manager/backup', gestor)).data.backup, null);
+    assert.equal(await alert(), null);
+    assert.equal(fs.readdirSync(cfg.backupDir).length, 1);
+    assert.deepEqual(logged('BACKUP_CRIADO').map((a) => a.user_name), ['Marina Gestora']);
+    await call('POST', '/manager/backup', gestor); // já existe: não repete
+    assert.equal(logged('BACKUP_CRIADO').length, 1);
+
+    cfg.backupDir = path.join(root, 'arquivo', 'x');
+    await checkBackup(db);
+    assert.equal((await alert()).last_at, logged('BACKUP_CRIADO')[0].at);
+
+    assert.equal((await call('POST', '/manager/backup', await login('ana@empresa.test', 'senha123'))).status, 403);
+    assert.equal((await call('POST', '/manager/backup')).status, 401);
+  } finally { cfg.backupDir = originalDir; server.close(); }
 });
 
 test('restauração: a cópia volta com os dados e as travas do momento do backup', async () => {

@@ -7,6 +7,7 @@ const { PUNCH_TYPES } = require('../lib/constants');
 const { localTimeOf, localToUtcIso, addDays, dateBR, formatMinutes, workDateOf } = require('../lib/time');
 const { buildTimesheet, buildSummary } = require('../lib/timesheet');
 const { buildToday } = require('../lib/today');
+const { checkBackup, backupStatus } = require('../lib/backup');
 const { parseRange } = require('../lib/range');
 const { sendTimesheetPdf } = require('../lib/timesheetPdf');
 const { toCsv } = require('../lib/csv');
@@ -22,7 +23,12 @@ const findEmployee = (id) => {
 };
 
 // Quem está trabalhando, em intervalo, atrasado ou ausente agora.
-router.get('/today', (req, res) => res.json(buildToday(db)));
+router.get('/today', (req, res) => res.json({ ...buildToday(db), backup: backupStatus(db) }));
+
+// Botão "Tentar agora" do alerta de backup. Se a cópia de hoje já existe, não faz outra.
+router.post('/backup', (req, res, next) => {
+  checkBackup(db, req.user).then(() => res.json({ backup: backupStatus(db) })).catch(next);
+});
 
 // Espelho de ponto de um funcionário no período.
 router.get('/timesheet', (req, res) => {

@@ -118,6 +118,9 @@ main.login { max-width: none; min-height: 100vh; min-height: 100dvh; padding: 0;
 .notice ul { padding-left: 1.1rem; }
 .notice a { color: inherit; font-weight: 600; }
 .card .notice li { display: list-item; min-height: 0; border: 0; color: inherit; }
+.notice.bad { display: flex; flex-wrap: wrap; gap: .75rem 1.5rem; align-items: center; justify-content: space-between; background: var(--bad-bg); color: var(--bad); }
+.notice.bad > div { flex: 1 1 16rem; }
+.notice.bad .btn { color: var(--ink); }
 .choices { display: grid; gap: .5rem; }
 
 /* Filtros e tabelas */

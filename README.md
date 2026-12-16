@@ -70,7 +70,8 @@ Com o servidor ligado, o sistema faz uma cópia do banco por dia: ao iniciar, se
 
 - **Onde ficam:** em `BACKUP_DIR`. Sem essa variável, na pasta `backups`, ao lado do banco. Isso não protege contra perda do computador ou do disco: aponte para outro lugar.
 - **Cópia na hora:** `npm run backup`, que usa a mesma configuração do `.env`. As cópias manuais têm o horário no nome e nunca são apagadas sozinhas.
-- **Acompanhamento:** a Auditoria mostra "Backup criado" e "Falha no backup". Se falhar, o sistema tenta de novo a cada hora.
+- **Se falhar:** a tela Hoje do gestor mostra um alerta com o motivo, a data da última cópia e o botão "Tentar agora". O sistema também tenta sozinho a cada hora, e o alerta some quando a cópia é feita. O erro técnico fica na Auditoria, em "Falha no backup".
+- **O que o alerta não cobre:** ele depende do servidor ligado e de alguém abrir a tela, e não avisa se uma cópia já feita for apagada ou estragada depois. De vez em quando, abra a pasta e teste uma restauração.
 - **Cuidado:** as cópias contêm dados pessoais e os hashes das senhas. Restrinja o acesso à pasta.
 
 ### Restaurar
@@ -219,7 +220,8 @@ Todas as rotas (exceto `login`, `config` e `health`) exigem `Authorization: Bear
 | `GET` · `POST /api/manager/days-off` | gestor | lista e lança feriados e ausências: `{user_id, from, to, reason, note}`; sem `user_id`, vale para todos. A lista traz também `holidays`, os feriados nacionais dos próximos 12 meses |
 | `DELETE /api/manager/days-off/:id` | gestor | remove um lançamento |
 | `POST /api/manager/employees/:id/reset-password` | gestor | gera nova senha provisória |
-| `GET /api/manager/today` | gestor | situação de cada funcionário ativo agora: `counts` (totais) e `people` (situação, jornada, marcações, atraso e o que ficou faltando) |
+| `GET /api/manager/today` | gestor | situação de cada funcionário ativo agora: `counts` (totais) e `people` (situação, jornada, marcações, atraso e o que ficou faltando), mais `backup`: `null` ou o alerta de falha |
+| `POST /api/manager/backup` | gestor | faz a cópia de hoje, se ainda não existir; devolve `backup` (`null` = tudo certo) |
 | `GET /api/manager/timesheet?user_id&from&to` | gestor | espelho por funcionário e período, com saldo e `summary` |
 | `GET /api/manager/timesheet.csv?from&to[&user_id]` | gestor | exportação CSV (`;`, UTF-8 com BOM, abre direto no Excel) |
 | `GET /api/manager/timesheet.pdf?from&to[&user_id]` | gestor | espelho em PDF para assinatura; sem `user_id`, um arquivo com todos |
