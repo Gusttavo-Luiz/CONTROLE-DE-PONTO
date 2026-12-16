@@ -52,11 +52,12 @@ Leia também as limitações no fim deste arquivo.
 
 O arquivo `render.yaml` publica uma demonstração gratuita no [Render](https://render.com), com HTTPS:
 
-1. Abra https://render.com/deploy?repo=https://github.com/Gusttavo-Luiz/CONTROLE-DE-PONTO
-2. Entre com a conta do GitHub e confirme a criação do serviço.
-3. Quando terminar, o endereço público aparece no painel, no formato `https://controle-de-ponto-xxxx.onrender.com`.
+1. Entre em https://dashboard.render.com com a conta do GitHub.
+2. Clique em **New** e em **Blueprint**, e autorize o Render a acessar o repositório `CONTROLE-DE-PONTO`.
+3. Escolha o repositório e confirme: as opções já vêm do `render.yaml`.
+4. Quando terminar, o endereço público aparece no painel, no formato `https://controle-de-ponto-xxxx.onrender.com`.
 
-- **Só para demonstração, nunca com dados reais.** O banco começa com os usuários de exemplo, e as senhas deles estão neste arquivo: qualquer pessoa com o link pode entrar, inclusive como gestor.
+- **Só para demonstração, nunca com dados reais.** O banco começa com os usuários de exemplo, e as senhas deles são fáceis de adivinhar: qualquer pessoa com o link pode entrar, inclusive como gestor.
 - **Os dados somem.** O disco do plano gratuito é temporário: marcações, cadastros e backups voltam ao início quando o serviço reinicia, é atualizado ou fica 15 minutos sem visitas.
 - **A primeira visita demora** cerca de um minuto, se o serviço estiver parado.
 - Cada `git push` na branch `main` pode publicar a versão nova automaticamente. Para tirar do ar, apague ou suspenda o serviço no painel do Render.
@@ -204,7 +205,7 @@ No dia a dia, rode na pasta do projeto:
 Rode `npm test` antes de enviar.
 
 - **Fica fora do Git** (`.gitignore`): banco, cópias de segurança, `jwt-secret`, `.env`, logs, espelhos exportados e `node_modules`. O Git guarda o código, não as marcações: para elas, use o backup.
-- **O repositório é público:** qualquer pessoa vê o código e todo o histórico. Nunca grave dados reais de funcionários, senhas ou o arquivo `.env`.
+- **O repositório é privado,** mas já foi público. Quem tiver acesso vê o código e todo o histórico. Nunca grave dados reais de funcionários, senhas ou o arquivo `.env`.
 - **Não force a entrada de um arquivo ignorado** (`git add -f`). Um segredo gravado continua no histórico mesmo depois de apagado.
 - **Pasta sincronizada:** prefira manter o projeto fora do OneDrive, porque a sincronização pode corromper o histórico (pasta `.git`). Para usar em dois computadores, clone do GitHub em cada um.
 
