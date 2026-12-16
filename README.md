@@ -167,22 +167,31 @@ ponto-mvp/
 
 ## Histórico de versões (Git)
 
-O projeto é um repositório Git local, na branch `main`, sem nenhum servidor remoto configurado. Rode os comandos na pasta do projeto:
+O código fica em https://github.com/Gusttavo-Luiz/CONTROLE-DE-PONTO, na branch `main`. Para baixar em outro computador:
+
+```bash
+git clone https://github.com/Gusttavo-Luiz/CONTROLE-DE-PONTO.git
+```
+
+No dia a dia, rode na pasta do projeto:
 
 | Comando | O que faz |
 |---|---|
+| `git pull` | traz as versões que estão no GitHub; rode antes de começar |
 | `git status` | mostra o que mudou desde a última versão |
 | `git diff` | mostra as mudanças linha a linha |
-| `git add -A` e `git commit -m "O que mudou"` | grava uma nova versão |
+| `git add -A` e `git commit -m "O que mudou"` | grava uma nova versão neste computador |
+| `git push` | envia as versões gravadas para o GitHub |
 | `git log --oneline` | lista as versões |
 | `git restore caminho/do/arquivo` | descarta as mudanças de um arquivo ainda não gravadas (não dá para recuperá-las) |
 | `git revert <código>` | desfaz uma versão, criando outra; o histórico continua |
 
-Rode `npm test` antes de gravar.
+Rode `npm test` antes de enviar.
 
 - **Fica fora do Git** (`.gitignore`): banco, cópias de segurança, `jwt-secret`, `.env`, logs, espelhos exportados e `node_modules`. O Git guarda o código, não as marcações: para elas, use o backup.
+- **O repositório é público:** qualquer pessoa vê o código e todo o histórico. Nunca grave dados reais de funcionários, senhas ou o arquivo `.env`.
 - **Não force a entrada de um arquivo ignorado** (`git add -f`). Um segredo gravado continua no histórico mesmo depois de apagado.
-- **Pasta sincronizada:** se o projeto estiver no OneDrive, o histórico (pasta `.git`) também é enviado para lá. Evite usar o Git em dois computadores pela mesma pasta sincronizada, porque isso pode corromper o histórico.
+- **Pasta sincronizada:** prefira manter o projeto fora do OneDrive, porque a sincronização pode corromper o histórico (pasta `.git`). Para usar em dois computadores, clone do GitHub em cada um.
 
 ## API
 
