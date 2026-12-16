@@ -4,22 +4,22 @@
   font-weight: 100 900; font-style: normal; font-display: swap;
 }
 
-/* Paleta da Cravora. As demais cores são variações para contraste e estados. */
+/* Paleta: verde, limão, coral, creme e preto. As demais cores são variações para contraste e estados. */
 :root {
   color-scheme: light dark;
-  --noite: #232a5e; --ambar: #ffb627; --tinta: #6a3fd0; --nevoa: #f3f4fa; --nanquim: #171a33;
+  --verde: #2e594d; --limao: #d7f444; --coral: #f35c55; --creme: #f7f6ee; --preto: #231f20;
 
-  --bg: var(--nevoa); --surface: #ffffff; --ink: var(--nanquim); --muted: #5a5e78; --line: #d7daea;
-  --primary: var(--noite); --on-primary: #ffffff; --link: #343f94;
-  --stamp: var(--tinta); /* horários carimbados e corrigidos */
-  --ok-bg: #d8eee2; --ok: #1c5a3b; --warn-bg: #ffe9bd; --warn: #694600; --bad-bg: #fbdcdf; --bad: #a3202f;
+  --bg: var(--creme); --surface: #ffffff; --ink: var(--preto); --muted: #625f5c; --line: #dcddd2;
+  --primary: var(--verde); --on-primary: #ffffff; --link: var(--verde);
+  --stamp: #b93630; /* horários carimbados e corrigidos: coral escurecido, legível em texto */
+  --ok-bg: #dbe8e1; --ok: #2e594d; --warn-bg: #fbe9b7; --warn: #6b4b00; --bad-bg: #fddedc; --bad: #a32a24;
   --font: "Montserrat", system-ui, "Segoe UI", sans-serif;
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #101226; --surface: #1a1d3a; --ink: var(--nevoa); --muted: #a9aecb; --line: #363b63;
-    --primary: #b9c3ff; --on-primary: var(--nanquim); --link: #b9c3ff; --stamp: #b9a2ff;
-    --ok-bg: #1f4733; --ok: #b5e8cb; --warn-bg: #4d3a10; --warn: #ffdf9b; --bad-bg: #55202a; --bad: #ffb3bb;
+    --bg: #191617; --surface: var(--preto); --ink: var(--creme); --muted: #b3aea8; --line: #433d3e;
+    --primary: #a9d3c4; --on-primary: #16231f; --link: #a9d3c4; --stamp: #ff8b85;
+    --ok-bg: #27483f; --ok: #c3e5d9; --warn-bg: #4a3b12; --warn: #f7dc95; --bad-bg: #54241f; --bad: #ffb4af;
   }
 }
 * { box-sizing: border-box; }
@@ -35,7 +35,7 @@ a { color: var(--link); }
 .small { font-size: .875rem; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 main:focus { outline: none; } /* recebe o foco só para o leitor de tela anunciar a tela nova */
-.skip { position: absolute; left: 1rem; top: -4rem; z-index: 20; padding: .75rem 1rem; background: var(--ambar); color: var(--nanquim); font-weight: 600; }
+.skip { position: absolute; left: 1rem; top: -4rem; z-index: 20; padding: .75rem 1rem; background: var(--limao); color: var(--preto); font-weight: 600; }
 .skip:focus { top: .5rem; }
 .loading, .empty { padding: 2rem 1rem; text-align: center; color: var(--muted); }
 .form-error { color: var(--bad); min-height: 1.5em; margin: .5rem 0; }
@@ -59,31 +59,31 @@ label { display: block; font-size: .875rem; font-weight: 600; margin: .75rem 0 .
 .panel { background: var(--surface); border: 1px solid var(--line); padding: 1.25rem; }
 
 /* Estrutura */
-.top { display: flex; align-items: center; gap: 1rem 2rem; flex-wrap: wrap; padding: .75rem max(1rem, calc((100vw - 1080px) / 2)); background: var(--noite); color: var(--nevoa); }
-.top :focus-visible { outline-color: var(--ambar); }
+.top { display: flex; align-items: center; gap: 1rem 2rem; flex-wrap: wrap; padding: .75rem max(1rem, calc((100vw - 1080px) / 2)); background: var(--verde); color: var(--creme); }
+.top :focus-visible { outline-color: var(--limao); }
 .top .link { color: inherit; }
 .brand { display: flex; align-items: center; gap: .6rem; line-height: 1.25; }
 .brand strong, .brand span { display: block; overflow-wrap: anywhere; }
 .brand span { font-size: .8rem; }
 .mark { width: 2.5rem; flex: none; }
-.mark-dot { fill: var(--ambar); } /* a mesma cor nos dois fundos */
+.mark-dot { fill: var(--limao); } /* só sobre o verde; em fundo claro, use o coral */
 .who { display: flex; align-items: center; gap: 1rem; margin-left: auto; font-size: .9rem; }
 nav { display: flex; gap: .25rem; }
-nav a { display: flex; align-items: center; justify-content: center; gap: .4rem; min-height: 44px; padding: 0 .9rem; color: var(--nevoa); text-decoration: none; font-weight: 600; border-bottom: 3px solid transparent; }
-nav a:hover { color: var(--ambar); }
-nav a[aria-current] { color: var(--ambar); border-color: var(--ambar); }
-.badge { background: var(--ambar); color: var(--nanquim); font-size: .75rem; line-height: 1.25rem; min-width: 1.25rem; padding: 0 .35rem; border-radius: 1rem; text-align: center; }
+nav a { display: flex; align-items: center; justify-content: center; gap: .4rem; min-height: 44px; padding: 0 .9rem; color: var(--creme); text-decoration: none; font-weight: 600; border-bottom: 3px solid transparent; }
+nav a:hover { color: var(--limao); }
+nav a[aria-current] { color: var(--limao); border-color: var(--limao); }
+.badge { background: var(--coral); color: var(--preto); font-size: .75rem; line-height: 1.25rem; min-width: 1.25rem; padding: 0 .35rem; border-radius: 1rem; text-align: center; }
 main { max-width: 1080px; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
 
 /* Entrada: painel da marca + formulário */
 main.login { max-width: none; min-height: 100vh; min-height: 100dvh; padding: 0; display: grid; grid-template-columns: 1.15fr 1fr; }
-.login-brand { position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; gap: 2rem; padding: clamp(1.5rem, 4vw, 3.5rem); background: var(--noite); color: var(--nevoa); }
+.login-brand { position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; gap: 2rem; padding: clamp(1.5rem, 4vw, 3.5rem); background: var(--verde); color: var(--creme); }
 .login-brand > * { position: relative; }
 .login-brand .brand { gap: 1rem; }
 .login-brand .brand strong { font-size: 1.5rem; line-height: 1.2; }
 .login-brand .brand span { font-size: 1rem; }
 .login-brand .mark { width: 4.5rem; }
-.login-brand > .mark-art { position: absolute; width: min(46rem, 95%); right: -22%; top: 50%; transform: translateY(-50%); color: #323b78; }
+.login-brand > .mark-art { position: absolute; width: min(46rem, 95%); right: -22%; top: 50%; transform: translateY(-50%); color: #386659; }
 .login-clock .clock { margin: 0; }
 .login-form { display: grid; place-items: center; padding: 2rem 1.25rem; }
 .login-form > * { width: 100%; max-width: 380px; }
@@ -100,7 +100,7 @@ main.login { max-width: none; min-height: 100vh; min-height: 100dvh; padding: 0;
 .clock, .stamp.big { display: block; }
 .clock { font-variant-numeric: tabular-nums; font-size: clamp(3.5rem, 7.6vw, 5.5rem); font-weight: 700; line-height: 1.1; margin: 0 0 1rem; }
 .punch { width: 100%; max-width: 26rem; min-height: 64px; font-size: 1.15rem; margin-bottom: .75rem; white-space: normal; }
-.btn.primary.punch { background: var(--ambar); border-color: var(--ambar); color: var(--nanquim); }
+.btn.primary.punch { background: var(--limao); border-color: var(--limao); color: var(--preto); }
 .done { font-size: 1.15rem; font-weight: 600; }
 .card { background: var(--surface); border: 1px solid var(--line); padding: 1.5rem; }
 .card ol { list-style: none; margin: 0 0 1rem; padding: 0; border-top: 2px solid var(--ink); }
@@ -183,7 +183,7 @@ summary { cursor: pointer; font-weight: 600; font-size: .875rem; }
 
 /* Janelas e avisos */
 dialog { border: 1px solid var(--line); padding: 1.5rem; width: min(26rem, calc(100vw - 2rem)); background: var(--surface); color: var(--ink); }
-dialog::backdrop { background: rgb(16 18 38 / .65); }
+dialog::backdrop { background: rgb(35 31 32 / .6); }
 dialog .clock { font-size: 3rem; margin: 0 0 .5rem; }
 dl { display: grid; grid-template-columns: auto 1fr; gap: .35rem 1rem; margin: 0 0 1rem; padding: .75rem 0; border-block: 1px solid var(--line); }
 dt { color: var(--muted); }
@@ -193,7 +193,7 @@ dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
 #toast.error { background: var(--bad); }
 
 @media (max-width: 760px) {
-  nav { position: fixed; inset: auto 0 0; z-index: 5; gap: 0; background: var(--noite); padding-bottom: env(safe-area-inset-bottom); }
+  nav { position: fixed; inset: auto 0 0; z-index: 5; gap: 0; background: var(--verde); padding-bottom: env(safe-area-inset-bottom); }
   nav a { flex: 1; min-height: 56px; padding: 0 .25rem; border-bottom: 0; border-top: 3px solid transparent; font-size: .8rem; }
   nav a { position: relative; }
   nav .badge { position: absolute; top: .2rem; right: .2rem; } /* não disputa largura com os cinco itens */

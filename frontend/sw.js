@@ -1,6 +1,6 @@
 // Service worker: guarda só a "casca" do app (HTML, CSS, JS, ícones).
 // Nada de /api passa por aqui: marcação de ponto exige o servidor, então não há modo offline.
-const CACHE = 'ponto-v2';
+const CACHE = 'ponto-v3';
 const SHELL = ['/', '/styles.css', '/app.js', '/lib.js', '/fonts/montserrat.woff2', '/manifest.webmanifest', '/icons/icon.svg', '/icons/icon-192.png'];
 
 self.addEventListener('install', (e) => {

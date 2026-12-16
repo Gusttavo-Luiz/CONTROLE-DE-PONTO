@@ -9,7 +9,7 @@ const { WEEKDAYS, describeSchedule, listSchedules, scheduleAt } = require('./sch
 const MARGIN = 36;
 const WIDTH = 595.28 - 2 * MARGIN;
 const BOTTOM = 841.89 - MARGIN - 18; // o rodapé ocupa o resto
-const INK = '#171A33', MUTED = '#5A5E78', LINE = '#C9CDE0', HEAD = '#232A5E', ZEBRA = '#F3F4FA', DOT = '#FFB627';
+const INK = '#231F20', MUTED = '#625F5C', LINE = '#CFD0C4', HEAD = '#2E594D', ZEBRA = '#F7F6EE', DOT = '#F35C55';
 const COLUMNS = [
   ['Data', 78], ['Entrada', 46], ['Saída int.', 50], ['Volta int.', 50], ['Saída', 46],
   ['Total', 42], ['Previsto', 46], ['Saldo', 46], ['Situação', WIDTH - 404],

@@ -100,17 +100,17 @@ As marcações feitas depois da cópia se perdem. Apagar o `jwt-secret` encerra 
 
 ## Visual
 
-Paleta própria da Cravora, inspirada no relógio de ponto. As cores ficam no início de `frontend/styles.css`:
+As cores ficam no início de `frontend/styles.css`:
 
 | Cor | Código | Variável | Onde aparece |
 |---|---|---|---|
-| Azul-noite | `#232A5E` | `--noite` | cabeçalho, painel do login, botões |
-| Âmbar | `#FFB627` | `--ambar` | botão de marcar ponto, aba atual, contador, ponto do logo |
-| Tinta | `#6A3FD0` | `--tinta` | horários carimbados e corrigidos |
-| Névoa | `#F3F4FA` | `--nevoa` | fundo |
-| Nanquim | `#171A33` | `--nanquim` | textos |
+| Verde | `#2E594D` | `--verde` | cabeçalho, painel do login, botões, links |
+| Limão | `#D7F444` | `--limao` | botão de marcar ponto, aba atual, ponto do logo sobre o verde |
+| Coral | `#F35C55` | `--coral` | contador de solicitações, ponto do logo em fundo claro |
+| Creme | `#F7F6EE` | `--creme` | fundo |
+| Preto | `#231F20` | `--preto` | textos, cartões no modo escuro |
 
-O âmbar é para áreas preenchidas, com texto em nanquim. Não use em letras sobre fundo claro: falta contraste. No modo escuro, os botões, os links e a tinta ficam mais claros.
+Limão e coral são para áreas preenchidas, com texto em preto: em letras sobre fundo claro falta contraste. Para os horários carimbados, use `--stamp`, um coral mais escuro. No modo escuro, os botões, os links e os horários ficam mais claros. O PDF repete as cores em `lib/timesheetPdf.js`.
 
 A fonte está em `frontend/fonts/` (licença livre OFL, incluída na pasta), então o app não depende do Google Fonts nem de internet.
 
