@@ -48,6 +48,19 @@ npm run servico instalar   # liga o servidor e o início automático
 
 Leia também as limitações no fim deste arquivo.
 
+## Demonstração na internet (Render)
+
+O arquivo `render.yaml` publica uma demonstração gratuita no [Render](https://render.com), com HTTPS:
+
+1. Abra https://render.com/deploy?repo=https://github.com/Gusttavo-Luiz/CONTROLE-DE-PONTO
+2. Entre com a conta do GitHub e confirme a criação do serviço.
+3. Quando terminar, o endereço público aparece no painel, no formato `https://controle-de-ponto-xxxx.onrender.com`.
+
+- **Só para demonstração, nunca com dados reais.** O banco começa com os usuários de exemplo, e as senhas deles estão neste arquivo: qualquer pessoa com o link pode entrar, inclusive como gestor.
+- **Os dados somem.** O disco do plano gratuito é temporário: marcações, cadastros e backups voltam ao início quando o serviço reinicia, é atualizado ou fica 15 minutos sem visitas.
+- **A primeira visita demora** cerca de um minuto, se o serviço estiver parado.
+- Cada `git push` na branch `main` pode publicar a versão nova automaticamente. Para tirar do ar, apague ou suspenda o serviço no painel do Render.
+
 ## Início automático (Windows)
 
 `npm run servico instalar` cria a tarefa "Controle de Ponto" no Agendador de Tarefas, no seu usuário e sem precisar de administrador. O servidor roda sem janela, sobe em até 1 minuto depois do login no Windows e volta sozinho se cair.
@@ -144,6 +157,7 @@ O banco fica em `backend/data/ponto.db`. Se o projeto estiver em uma pasta sincr
 ```
 ponto-mvp/
 ├── README.md
+├── render.yaml                # demonstração na internet (Render)
 ├── .gitignore · .gitattributes # o que fica fora do Git e as quebras de linha
 ├── docs/modelagem.md          # diagrama do banco e decisões
 ├── frontend/                  # PWA
@@ -263,6 +277,6 @@ Tipos de marcação: `entrada`, `saida_intervalo`, `volta_intervalo`, `saida`. P
 - As regras de cálculo são uma base. Acordos coletivos e o banco de horas têm exigências próprias: valide com o RH.
 - O backup é diário: entre uma cópia e outra, as marcações existem só no banco. Com o servidor desligado, não há cópia.
 - O limite de tentativas fica em memória: reiniciar o servidor libera os bloqueios.
-- Sem HTTPS.
+- O servidor local não tem HTTPS (a demonstração no Render tem).
 - Quem tem acesso direto ao arquivo SQLite pode remover os triggers; para uso real, use um banco com permissões e backups.
 - Para uso oficial, valide com RH/jurídico as exigências legais do ponto eletrônico (Portaria MTP 671/2021) e a LGPD; este protótipo não pretende cumpri-las.

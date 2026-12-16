@@ -1,0 +1,21 @@
+# Demonstração pública no Render, plano gratuito. Use só com dados de exemplo:
+# o disco é temporário e o banco volta ao início quando o serviço reinicia (veja o README).
+services:
+  - type: web
+    name: controle-de-ponto
+    runtime: node
+    plan: free
+    region: virginia
+    branch: main
+    buildCommand: npm ci --prefix backend
+    startCommand: node backend/src/server.js
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: COMPANY_NAME
+        value: Cravora
+      - key: COMPANY_TZ
+        value: America/Sao_Paulo
+      - key: TRUST_PROXY
+        value: "1"
