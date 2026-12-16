@@ -559,7 +559,7 @@ async function employeesView() {
     list,
     h('div', { class: 'title-row section-gap' }, h('h2', {}, 'Feriados e ausências'),
       h('button', { class: 'btn', onclick: () => addDayOff(off) }, 'Adicionar')),
-    h('p', { class: 'muted small' }, 'Esses dias não contam como falta. Só a "Folga do banco de horas" desconta do saldo.'),
+    h('p', { class: 'muted small' }, 'Os feriados nacionais já são automáticos. Lance aqui os estaduais, os municipais, o Carnaval e as ausências. Esses dias não contam como falta. Só a "Folga do banco de horas" desconta do saldo.'),
     off);
 }
 
@@ -622,9 +622,18 @@ function editSchedule(e, onDone) {
 const REASONS = [['feriado', 'Feriado'], ['ferias', 'Férias'], ['atestado', 'Atestado'], ['abono', 'Folga abonada'], ['compensacao', 'Folga do banco de horas']];
 const period = (d) => (d.from === d.to ? dateBR(d.from) : `${dateBR(d.from)} a ${dateBR(d.to)}`);
 
+function holidayList(holidays) {
+  const item = (f) => h('li', {}, h('time', { datetime: f.date }, dateBR(f.date)), ' ', h('span', { class: 'muted' }, weekday(f.date)), ` · ${f.name}`);
+  const [next, ...rest] = holidays;
+  return h('div', { class: 'panel holidays' },
+    h('h3', {}, 'Próximo feriado nacional'),
+    h('p', {}, h('strong', {}, next.name), ` · ${longDate(new Date(`${next.date}T12:00:00Z`))}`),
+    h('details', {}, h('summary', {}, 'Ver os próximos 12 meses'), h('ul', {}, [next, ...rest].map(item))));
+}
+
 async function loadDaysOff(target) {
-  const { days_off: list } = await get('/manager/days-off');
-  target.replaceChildren(list.length
+  const { days_off: list, holidays } = await get('/manager/days-off');
+  target.replaceChildren(holidayList(holidays), list.length
     ? h('ul', { class: 'requests' }, list.map((d) => h('li', { class: 'request person' },
       h('div', {}, h('strong', {}, `${d.reason_label} · ${period(d)}`),
         h('p', { class: 'muted small why' }, [d.user_name || 'Todos os funcionários', d.note].filter(Boolean).join(' · '))),
@@ -655,7 +664,7 @@ async function addDayOff(target) {
 function removeDayOff(d, target) {
   formDialog({
     title: 'Remover lançamento?', button: 'Remover', danger: true,
-    body: h('p', {}, `${d.reason_label} · ${period(d)} · ${d.user_name || 'todos os funcionários'}. Os dias sem marcação voltam a contar como falta.`),
+    body: h('p', {}, `${d.reason_label} · ${period(d)} · ${d.user_name || 'todos os funcionários'}. Os dias sem marcação voltam a contar como falta, a menos que sejam feriado nacional.`),
     action: async (close) => {
       await del(`/manager/days-off/${d.id}`);
       close();

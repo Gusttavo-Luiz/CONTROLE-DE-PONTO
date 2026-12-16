@@ -9,6 +9,7 @@ const { once } = require('node:events');
 const db = require('../src/db/database');
 require('../src/db/seed').seed(db);
 const { createApp } = require('../src/app');
+const { nationalHolidays } = require('../src/lib/holidays');
 const { workDateOf, localToUtcIso, addDays } = require('../src/lib/time');
 
 let server, base, gestor;
@@ -32,9 +33,9 @@ test.after(() => server.close());
 
 const EMP = '/api/manager/employees';
 const today = workDateOf(new Date());
-// Uma segunda-feira completa no passado: a semana inteira (seg a dom) já terminou.
+// Segunda-feira de uma semana já terminada e sem feriado nacional.
 let monday = addDays(today, -14);
-while (new Date(`${monday}T12:00:00Z`).getUTCDay() !== 1) monday = addDays(monday, -1);
+while (new Date(`${monday}T12:00:00Z`).getUTCDay() !== 1 || nationalHolidays(monday, addDays(monday, 6)).length) monday = addDays(monday, -1);
 const day = (n) => addDays(monday, n);
 
 const STD = { start: '08:00', break_start: '12:00', break_end: '13:00', end: '17:00', weekdays: [1, 2, 3, 4, 5] };

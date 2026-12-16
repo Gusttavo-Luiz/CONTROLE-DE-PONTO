@@ -9,7 +9,7 @@ const { PUNCH_TYPES, PUNCH_LABELS } = require('../lib/constants');
 const { workDateOf, localTimeOf, dateBR } = require('../lib/time');
 const { audit } = require('../lib/audit');
 const { buildTimesheet, buildSummary, punchOptions } = require('../lib/timesheet');
-const { DAY_OFF, isWorkday, listDaysOff, dayOffAt } = require('../lib/schedule');
+const { dayOffLabel, isWorkday, listDaysOff, dayOffAt } = require('../lib/schedule');
 const { sendTimesheetPdf } = require('../lib/timesheetPdf');
 const { parseRange } = require('../lib/range');
 
@@ -38,7 +38,7 @@ const buildReceipt = (r, user) => ({
 });
 
 function scheduleNote(s, dayOff, date) {
-  if (dayOff) return `Hoje: ${DAY_OFF[dayOff.reason]}`;
+  if (dayOff) return `Hoje: ${dayOffLabel(dayOff)}`;
   if (!s) return null;
   if (!isWorkday(s, date)) return 'Hoje é dia de folga na sua jornada';
   return `Sua jornada hoje: ${s.break_start ? `${s.start} às ${s.break_start} e ${s.break_end} às ${s.end}` : `${s.start} às ${s.end}`}`;

@@ -3,7 +3,8 @@ const express = require('express');
 const db = require('../db/database');
 const { requireAuth, requireRole } = require('../middleware/auth');
 const { HttpError } = require('../lib/errors');
-const { isValidDate, addDays, dateBR } = require('../lib/time');
+const { nationalHolidays } = require('../lib/holidays');
+const { isValidDate, addDays, dateBR, workDateOf } = require('../lib/time');
 const { DAY_OFF } = require('../lib/schedule');
 const { audit } = require('../lib/audit');
 
@@ -21,7 +22,11 @@ const describe = (d) => [
 ].filter(Boolean).join(' · ');
 
 router.get('/', (req, res) => {
-  res.json({ days_off: db.prepare(`${SELECT} ORDER BY d.from_date DESC, d.id DESC LIMIT 200`).all().map(format) });
+  const today = workDateOf(new Date());
+  res.json({
+    days_off: db.prepare(`${SELECT} ORDER BY d.from_date DESC, d.id DESC LIMIT 200`).all().map(format),
+    holidays: nationalHolidays(today, addDays(today, 365)), // automáticos: não são lançados nem removidos
+  });
 });
 
 router.post('/', (req, res) => {

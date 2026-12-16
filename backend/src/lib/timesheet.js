@@ -4,7 +4,7 @@
 const { PUNCH_TYPES } = require('./constants');
 const { localTimeOf, formatMinutes, workDateOf, addDays } = require('./time');
 const {
-  DAY_OFF, toMinutes, breakMinutes, scheduleMinutes, isWorkday, listSchedules, scheduleAt, listDaysOff, dayOffAt,
+  DAY_OFF, toMinutes, breakMinutes, scheduleMinutes, isWorkday, listSchedules, scheduleAt, listDaysOff, dayOffAt, dayOffLabel,
 } = require('./schedule');
 
 // Tolerância (CLT, art. 58, § 1º): variações de até 5 min por marcação, somando até 10 min no dia, não contam.
@@ -177,7 +177,7 @@ function buildTimesheet(db, userId, from, to) {
       complete: total_minutes !== null,
       no_break,
       status,
-      status_label: STATUS[status],
+      status_label: dayOff && status === dayOff.reason ? dayOffLabel(dayOff) : STATUS[status],
       expected_minutes: expected,
       balance_minutes: balance,
       late_minutes: late,

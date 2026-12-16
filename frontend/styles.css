@@ -181,6 +181,10 @@ input[type="checkbox"] { width: 1.25rem; height: 1.25rem; min-height: 0; padding
 details { margin-top: .75rem; }
 summary { cursor: pointer; font-weight: 600; font-size: .875rem; }
 
+.holidays { margin-bottom: .75rem; padding: 1rem 1.25rem; }
+.holidays p { margin: 0; }
+.holidays ul { margin: .5rem 0 0; padding-left: 1.1rem; font-size: .875rem; }
+
 /* Janelas e avisos */
 dialog { border: 1px solid var(--line); padding: 1.5rem; width: min(26rem, calc(100vw - 2rem)); background: var(--surface); color: var(--ink); }
 dialog::backdrop { background: rgb(35 31 32 / .6); }

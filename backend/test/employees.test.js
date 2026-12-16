@@ -94,7 +94,7 @@ test('editar e desativar: perde o acesso, mas o histórico continua', async () =
 
   const from = db.prepare('SELECT MIN(work_date) AS d FROM time_records').get().d;
   const sheet = await call('GET', `/api/manager/timesheet?user_id=${carla.user.id}&from=${from}`, gestor);
-  assert.equal(sheet.data.days.length, 3);
+  assert.equal(sheet.data.days.filter((d) => d.entries.length).length, 3); // um feriado no meio apareceria sem marcação
 
   await call('PATCH', url, gestor, { active: true });
   assert.equal((await call('GET', '/api/auth/me', carla.token)).status, 401); // a sessão antiga não volta

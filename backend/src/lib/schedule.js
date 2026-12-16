@@ -2,6 +2,7 @@
 // A jornada é versionada por data: cada linha vale de valid_from até a próxima, então mudar o horário
 // de alguém não altera o saldo dos dias anteriores.
 const { HttpError } = require('./errors');
+const { nationalHolidays } = require('./holidays');
 const { workDateOf, isValidDate, isValidTime, addDays } = require('./time');
 
 const DEFAULT = { start: '08:00', break_start: '12:00', break_end: '13:00', end: '17:00', weekdays: '12345' };
@@ -29,13 +30,21 @@ function describeSchedule(s) {
 const listSchedules = (db, userId) => db.prepare('SELECT * FROM schedules WHERE user_id = ? ORDER BY valid_from').all(userId);
 const scheduleAt = (list, date) => list.findLast((s) => s.valid_from <= date) || null;
 
-const listDaysOff = (db, userId, from, to) => db.prepare(
-  'SELECT * FROM days_off WHERE (user_id = ? OR user_id IS NULL) AND from_date <= ? AND to_date >= ? ORDER BY id'
-).all(userId, to, from);
-// O lançamento da pessoa tem prioridade sobre o geral.
+// Feriados nacionais (automáticos) + lançamentos do gestor no período.
+const listDaysOff = (db, userId, from, to) => [
+  ...nationalHolidays(from, to).map((f) => ({ user_id: null, from_date: f.date, to_date: f.date, reason: 'feriado', holiday: f.name })),
+  ...db.prepare(
+    'SELECT * FROM days_off WHERE (user_id = ? OR user_id IS NULL) AND from_date <= ? AND to_date >= ? ORDER BY id'
+  ).all(userId, to, from),
+];
+const dayOffLabel = (o) => (o.holiday ? `Feriado (${o.holiday})` : DAY_OFF[o.reason]);
+// O lançamento da pessoa tem prioridade sobre o geral, menos a folga do banco: ela não desconta um feriado.
 function dayOffAt(list, date) {
   const hits = list.filter((o) => o.from_date <= date && o.to_date >= date);
-  return hits.findLast((o) => o.user_id) || hits.at(-1) || null;
+  const own = hits.findLast((o) => o.user_id);
+  const general = hits.findLast((o) => !o.user_id);
+  if (own?.reason === 'compensacao' && general?.reason === 'feriado') return general;
+  return own || general || null;
 }
 
 // ---------- Validação ----------
@@ -112,5 +121,5 @@ function ensureSchedules(db) {
 
 module.exports = {
   DEFAULT, DAY_OFF, WEEKDAYS, toMinutes, breakMinutes, scheduleMinutes, isWorkday, describeSchedule, listSchedules, scheduleAt,
-  listDaysOff, dayOffAt, readSchedule, readStartDate, saveSchedule, replaceSchedule, suspendSchedule, resumeSchedule, ensureSchedules,
+  listDaysOff, dayOffAt, dayOffLabel, readSchedule, readStartDate, saveSchedule, replaceSchedule, suspendSchedule, resumeSchedule, ensureSchedules,
 };

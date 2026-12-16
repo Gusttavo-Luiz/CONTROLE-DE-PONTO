@@ -161,8 +161,8 @@ ponto-mvp/
     │   ├── db/ schema.sql · database.js · seed.js · manager.js
     │   ├── middleware/auth.js # JWT + perfil
     │   ├── routes/ auth · punches · adjustments · employees · daysOff · manager
-    │   └── lib/ time · timesheet · timesheetPdf · today · schedule · audit · csv · backup · password · rateLimit · secret · userFields · ...
-    └── test/ api · backup · employees · manager · pdf · punches · ratelimit · schedule · secret · today (.test.js)
+    │   └── lib/ time · timesheet · timesheetPdf · today · schedule · holidays · audit · csv · backup · password · rateLimit · secret · userFields · ...
+    └── test/ api · backup · employees · holidays · manager · pdf · punches · ratelimit · schedule · secret · today (.test.js)
 ```
 
 ## Histórico de versões (Git)
@@ -216,7 +216,7 @@ Todas as rotas (exceto `login`, `config` e `health`) exigem `Authorization: Bear
 | `POST /api/manager/employees` | gestor | `{name, email, schedule, valid_from}` cadastra (sem `schedule`, usa a padrão); devolve `temporary_password` uma única vez |
 | `PATCH /api/manager/employees/:id` | gestor | altera `name`, `email` e/ou `active` |
 | `PUT /api/manager/employees/:id/schedule` | gestor | `{valid_from, start, break_start, break_end, end, weekdays}` define a jornada a partir da data; `weekdays` de 0 (domingo) a 6 |
-| `GET` · `POST /api/manager/days-off` | gestor | lista e lança feriados e ausências: `{user_id, from, to, reason, note}`; sem `user_id`, vale para todos |
+| `GET` · `POST /api/manager/days-off` | gestor | lista e lança feriados e ausências: `{user_id, from, to, reason, note}`; sem `user_id`, vale para todos. A lista traz também `holidays`, os feriados nacionais dos próximos 12 meses |
 | `DELETE /api/manager/days-off/:id` | gestor | remove um lançamento |
 | `POST /api/manager/employees/:id/reset-password` | gestor | gera nova senha provisória |
 | `GET /api/manager/today` | gestor | situação de cada funcionário ativo agora: `counts` (totais) e `people` (situação, jornada, marcações, atraso e o que ficou faltando) |
@@ -236,7 +236,8 @@ Tipos de marcação: `entrada`, `saida_intervalo`, `volta_intervalo`, `saida`. P
 - **Saldo do dia:** horas trabalhadas menos previstas. Trabalho em dia de folga ou feriado é todo crédito, e falta desconta a jornada do dia.
 - **Tolerância (CLT, art. 58, § 1º):** diferenças de até 5 minutos na entrada, na duração do intervalo e na saída, somando até 10 no dia, não contam. Passou do limite, conta a diferença inteira. Os valores ficam em `lib/timesheet.js`.
 - **Banco de horas:** soma dos saldos desde o início da jornada. Dias incompletos ficam de fora até o ajuste, e o dia de hoje só entra depois da saída (o mesmo vale para as horas previstas do período).
-- **Feriados e ausências:** feriado, férias, atestado e folga abonada não contam como falta. "Folga do banco de horas" desconta a jornada do dia. São dias inteiros, para uma pessoa ou para todos.
+- **Feriados nacionais:** são automáticos, em qualquer ano e sem internet: ninguém leva falta, o banco não é descontado, e quem trabalha ganha as horas como crédito. A lista inclui a Sexta-feira Santa e a Consciência Negra (desde 2024) e fica em `lib/holidays.js`. Em Equipe aparecem os próximos 12 meses. Uma folga do banco de horas que passe por um feriado não desconta esse dia.
+- **Feriados e ausências:** para o resto, o gestor lança em Equipe: feriado estadual ou municipal, Carnaval e Corpus Christi (são pontos facultativos), férias, atestado e folgas. Feriado, férias, atestado e folga abonada não contam como falta. "Folga do banco de horas" desconta a jornada do dia. São dias inteiros, para uma pessoa ou para todos.
 - **Tela Hoje:** abre quando o gestor entra e se atualiza a cada minuto enquanto está visível. Sem marcação, o funcionário aparece como "Atrasado" depois dos 5 minutos de tolerância e como "Não marcou" quando a jornada termina; a falta só entra no espelho no dia seguinte. "Passou do horário" indica que a jornada acabou e a saída não foi marcada: pode ser hora extra ou esquecimento.
 - **Espelho em PDF:** em A4, com jornada, marcações, saldos, totais e linhas para as assinaturas do funcionário e do gestor. Horários ajustados levam `*`, e o original aparece abaixo da tabela. Para o mês fechado, use "Mês passado": um período que inclui hoje sai com o aviso "Período em aberto". Em "todos", cada pessoa começa em uma página nova.
 - **Dia sem intervalo:** com entrada e saída, mas sem nenhuma marcação de intervalo, as horas são somadas sem desconto e o dia aparece como "Sem intervalo", para o gestor conferir.
@@ -255,7 +256,8 @@ Tipos de marcação: `entrada`, `saida_intervalo`, `volta_intervalo`, `saida`. P
 - O banco de horas só acumula: não há lançamento de horas pagas, prazo de validade, nem percentuais (50%, 100%) ou adicional noturno.
 - A tela Hoje não envia avisos: o gestor precisa estar com ela aberta.
 - O PDF é um documento interno: não traz CPF nem CNPJ (o sistema não guarda esses dados), não tem assinatura digital e não foi validado com as exigências da Portaria MTP 671/2021.
-- Os feriados são lançados à mão, e as ausências valem para o dia inteiro (não há atestado de meio período).
+- Só os feriados nacionais são automáticos, e não há como desligar um deles. Se uma lei criar ou mudar um feriado, atualize `lib/holidays.js`.
+- As ausências valem para o dia inteiro (não há atestado de meio período).
 - As regras de cálculo são uma base. Acordos coletivos e o banco de horas têm exigências próprias: valide com o RH.
 - O backup é diário: entre uma cópia e outra, as marcações existem só no banco. Com o servidor desligado, não há cópia.
 - O limite de tentativas fica em memória: reiniciar o servidor libera os bloqueios.

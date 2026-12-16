@@ -6,6 +6,7 @@ const cfg = require('../config');
 const { PUNCH_TYPES } = require('../lib/constants');
 const { workDateOf, localToUtcIso, addDays } = require('../lib/time');
 const { audit } = require('../lib/audit');
+const { nationalHolidays } = require('../lib/holidays');
 const { ensureSchedules } = require('../lib/schedule');
 
 const pad = (n) => String(n).padStart(2, '0');
@@ -17,7 +18,7 @@ function lastWorkdays(n) {
   while (days.length < n) {
     d = addDays(d, -1);
     const wd = new Date(`${d}T12:00:00Z`).getUTCDay();
-    if (wd !== 0 && wd !== 6) days.push(d); // pula sábado e domingo
+    if (wd !== 0 && wd !== 6 && !nationalHolidays(d, d).length) days.push(d); // pula fim de semana e feriado
   }
   return days; // do mais recente para o mais antigo
 }

@@ -3,7 +3,7 @@
 const { workDateOf, localTimeOf } = require('./time');
 const { PUNCH_TYPES } = require('./constants');
 const { punchOptions, TOLERANCE_PUNCH } = require('./timesheet');
-const { DAY_OFF, toMinutes, isWorkday, listDaysOff, dayOffAt } = require('./schedule');
+const { dayOffLabel, toMinutes, isWorkday, listDaysOff, dayOffAt } = require('./schedule');
 
 // Na ordem em que aparecem na tela: primeiro o que pede atenção.
 const SITUATIONS = {
@@ -34,9 +34,9 @@ function personToday(db, user, date, nowMinutes) {
   return {
     user_id: user.id, name: user.name,
     situation,
-    situation_label: situation === 'ausente' ? DAY_OFF[dayOff.reason] : SITUATIONS[situation],
+    situation_label: situation === 'ausente' ? dayOffLabel(dayOff) : SITUATIONS[situation],
     expected: expected ? { start: schedule.start, end: schedule.end } : null,
-    day_off: dayOff ? DAY_OFF[dayOff.reason] : null,
+    day_off: dayOff ? dayOffLabel(dayOff) : null,
     times,
     missing, // marcações que ficaram para trás
     // Quem não marcou o dia todo não está "atrasado"; sem a entrada registrada, não há como medir.
